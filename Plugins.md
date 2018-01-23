@@ -44,7 +44,7 @@ desc 'Say hello nib-echo'
 arg :text, %i(multiple)
 command :echo do |c|
   c.action do |_global_options, _options, args|
-    puts args[:text]
+    puts args.join(' ')
   end
 end
 ```
@@ -127,23 +127,66 @@ docker run --rm -it -v $PWD:$PWD -w $PWD ruby:alpine ash
 
 # scaffold a new gem
 bundle gem --test=none --mit --no-coc --bin nib-echo
-exit # container
 cd nib-echo
 
+# update nib-echo.gemspec (simplified version)
+echo "
+\$LOAD_PATH.unshift(File.expand_path('../lib', __FILE__))
+
+Gem::Specification.new do |spec|
+  spec.name    = 'nib-echo'
+  spec.version = '0.1.0'
+  spec.summary = 'nib-echo'
+  spec.authors = ['John']
+
+  spec.files         = Dir['lib/**/*.rb']
+  spec.require_paths = ['lib']
+  spec.bindir        = 'bin'
+  spec.executables   = ['nib-echo']
+
+  spec.add_runtime_dependency 'nib', '>= 2.0'
+
+  spec.add_development_dependency 'bundler', '~> 1.16'
+  spec.add_development_dependency 'rake', '~> 10.0'
+end
+" > nib-echo.gemspec
+
+# nib currently expect bin/nib-echo but bundler creates exe/nib-echo
+rm -rf exe
+
 # edit the executable
-mv exe/nib-ruby bin/
-rm nib-echo.gemspec
-cp ../nib-echo.gemspec .
-vi bin/nib-echo
+echo "
+#!/usr/bin/env ruby
+
+desc 'Say hello nib-echo'
+arg :text, %i(multiple)
+command :echo do |c|
+  c.action do |_global_options, _options, args|
+    puts args.join(' ')
+  end
+end
+" > bin/nib-echo
 
 # create plugin detection file
-vi lib/nib_echo_plugin.rb
+echo "
+module Nib
+  module Echo
+    def self.applies?
+      # echo always applies!
+      true
+    end
+  end
+end
+" > lib/nib_echo_plugin.rb
 
 # build the gem
-docker run --rm -it -v $PWD:$PWD -w $PWD ruby:alpine rake build
+rake build
+
+# exit the docker container
+exit
 
 # install the gem
-gem install pkg/nib-echo-0.1.0.gem
+gem install nib-echo/pkg/nib-echo-0.1.0.gem
 
 # does it work?! 🤞
 nib help

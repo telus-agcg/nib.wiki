@@ -10,7 +10,7 @@
 ### Background
 
 * Requested features did not necessarily fit in the core `nib` code base
-* Some features might be very specific to a Technekes code base
+* Some features might be very specific to a Technekes workflow
 
 [link](https://github.com/technekes/nib/issues/133)
 
@@ -29,47 +29,48 @@ There are three requirements for a `nib` plugin:
 
 1. A Ruby gem that relies on [gli](https://github.com/davetron5000/gli) for defining it's CLI interface following the naming convention `bin/nib-*`
 1. It puts a file on the `LOAD_PATH` that ends with `_plugin.rb` following the naming convention `./lib/nib_*_plugin.rb`
-1. Implements `#applies?`, which allows the plugin to "self-select" (ie. was this command run in what appears to be an applicable project)
-
+1. Implements `.applies?`, which allows the plugin to "self-select" (ie. was the command was run in what appears to be an applicable project)
 
 ### Plugin Example
 
 As an example let's define a plugin for `nib` that caters to Ruby developers.
 
 ```ruby
-# ./bin/nib-ruby
+# ./bin/nib-echo
 
 #!/usr/bin/env ruby
 
-desc 'Say hello nib-ruby'
-command :console do |c|
-  c.action do |_global_options, _options, _args|
-    puts 'from nib-ruby'
+desc 'Say hello nib-echo'
+arg :text, %i(multiple)
+command :echo do |c|
+  c.action do |_global_options, _options, args|
+    puts args[:text]
   end
 end
 ```
 
 ```ruby
-# ./lib/nib_ruby_plugin.rb
+# ./lib/nib_echo_plugin.rb
 
 module Nib
-  module Ruby
+  module Echo
     def self.applies?
-      !Dir.glob('Gemfile').empty?
+      # echo always applies!
+      true
     end
   end
 end
 ```
 
 ```ruby
-# ./nib-ruby.gemspec
+# ./nib-echo.gemspec
 
 lib = File.expand_path('../lib', __FILE__)
 $LOAD_PATH.unshift(lib) unless $LOAD_PATH.include?(lib)
 ...
 ```
 
-If nib-ruby has been installed and a `nib` command is run from a directory containing a `Gemfile` `nib` will append gli commands from `bin/nib-ruby`.
+If nib-echo has been installed and a `nib` command is run it will append gli commands from `bin/nib-echo`.
 
 * [docs](https://github.com/technekes/nib#plugins)
 
@@ -79,7 +80,7 @@ If nib-ruby has been installed and a `nib` command is run from a directory conta
 
 Opinionated secrets management.
 
-* Create an encryption key for a project (directory) and push it to an S3 bucket
+* Create an encryption key for a project (directory) and push it to an S3 bucket (requires environment variable)
 * Pull an encryption key from an S3 bucket for an existing project
 * Convenience wrappers around encryption and decryption (uses `openssl` and before mentioned key)
 
@@ -116,7 +117,7 @@ COMMANDS
 
 ## Live Demo
 
-Let's create `nib-ruby`!
+Let's create `nib-echo`!
 
 ![](https://media.tenor.com/images/1eb004b3529fb82d65cebffae7d4dce6/tenor.gif)
 
@@ -125,26 +126,26 @@ Let's create `nib-ruby`!
 docker run --rm -it -v $PWD:$PWD -w $PWD ruby:alpine ash
 
 # scaffold a new gem
-bundle gem --test=none --mit --no-coc --bin nib-ruby
+bundle gem --test=none --mit --no-coc --bin nib-echo
 exit # container
-cd nib-ruby
+cd nib-echo
 
 # edit the executable
 mv exe/nib-ruby bin/
-rm nib-ruby.gemspec
-cp ../nib-ruby.gemspec .
-vi bin/nib-ruby
+rm nib-echo.gemspec
+cp ../nib-echo.gemspec .
+vi bin/nib-echo
 
 # create plugin detection file
-vi lib/nib_ruby_plugin.rb
+vi lib/nib_echo_plugin.rb
 
 # build the gem
 docker run --rm -it -v $PWD:$PWD -w $PWD ruby:alpine rake build
 
 # install the gem
-gem install pkg/nib-ruby-0.1.0.gem
+gem install pkg/nib-echo-0.1.0.gem
 
 # does it work?! 🤞
 nib help
-nib hello
+nib echo hello world
 ```

@@ -72,7 +72,7 @@ $LOAD_PATH.unshift(lib) unless $LOAD_PATH.include?(lib)
 
 If nib-echo has been installed and a `nib` command is run it will append gli commands from `bin/nib-echo`.
 
-* [docs](https://github.com/technekes/nib#plugins)
+[docs](https://github.com/technekes/nib#plugins)
 
 ## Existing Plugins
 
@@ -94,7 +94,7 @@ COMMANDS
     ...
 ```
 
-* [link](https://github.com/technekes/nib-crypt)
+[link](https://github.com/technekes/nib-crypt)
 
 ### nib-heroku
 
@@ -113,7 +113,7 @@ COMMANDS
     ...
 ```
 
-* [link](https://github.com/technekes/nib-heroku)
+[link](https://github.com/technekes/nib-heroku)
 
 ## Live Demo
 
